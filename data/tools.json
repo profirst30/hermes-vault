@@ -1,8 +1,8 @@
 {
   "meta": {
     "version": "1.0",
-    "last_updated": "2026-05-23",
-    "total_tools": 0,
+    "last_updated": "2026-06-07",
+    "total_tools": 1,
     "verified": 0,
     "author": "Nobel Djessou (profirst30)"
   },
@@ -16,5 +16,25 @@
     "templates-stacks",
     "french-ecosystem"
   ],
-  "tools": []
+  "tools": [
+    {
+      "name": "Hermes Tweet",
+      "url": "https://github.com/Xquik-dev/hermes-tweet",
+      "category": "plugins-mcp",
+      "tags": [
+        "hermes-agent",
+        "plugin",
+        "x-twitter",
+        "social-media",
+        "xquik"
+      ],
+      "status": "community",
+      "verified_by": null,
+      "description_fr": "Plugin natif Hermes Agent pour rechercher et lire X/Twitter via Xquik. Il expose des outils de lecture et garde les actions d'ecriture derriere une activation explicite.",
+      "description_en": "Native Hermes Agent plugin for searching and reading X/Twitter through Xquik. It exposes read tools and keeps write actions behind an explicit opt-in.",
+      "stars": 7,
+      "added": "2026-06-07",
+      "notes": "Utiliser XQUIK_API_KEY pour activer les outils reseau; HERMES_TWEET_ENABLE_ACTIONS reste requis pour les actions d'ecriture."
+    }
+  ]
 }
