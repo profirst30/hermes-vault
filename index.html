@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hermes Vault — Annuaire français de l'écosystème Hermes Agent</title>
+  <meta name="description" content="Sélection d'outils, skills et plugins pour Hermes Agent — testés, documentés, en français.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+  <div class="bg-glow bg-glow--top"></div>
+  <div class="bg-glow bg-glow--bottom"></div>
+
+  <header class="header">
+    <div class="header__inner">
+      <a href="/" class="logo" aria-label="Hermes Vault — Accueil">
+        <span class="logo__text">hermes vault</span>
+      </a>
+      <div id="counter" class="counter">
+        <span class="counter__skeleton">···</span>
+      </div>
+      <button id="theme-toggle" class="theme-toggle" aria-label="Basculer thème clair/sombre" title="Basculer le thème">
+        <span class="theme-toggle__light">clair</span>
+        <span class="theme-toggle__sep">/</span>
+        <span class="theme-toggle__dark">sombre</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <h1 class="hero__title">le vault français de <em>hermes agent</em>.</h1>
+      <p class="hero__sub">
+        Une sélection d'outils, skills, plugins et intégrations pour Hermes Agent —
+        <strong>testés, documentés, en français</strong>. Qualité &gt; quantité. Focus France &amp; Europe.
+      </p>
+    </section>
+
+    <section class="stats" id="stats" aria-label="Statistiques">
+      <div class="stat"><span class="stat__num accent" id="stat-verified">—</span><span class="stat__label">vérifiés</span></div>
+      <div class="stat"><span class="stat__num" id="stat-total">—</span><span class="stat__label">outils</span></div>
+      <div class="stat"><span class="stat__num" id="stat-categories">—</span><span class="stat__label">catégories</span></div>
+      <div class="stat"><span class="stat__num" id="stat-community">—</span><span class="stat__label">communauté</span></div>
+    </section>
+
+    <div class="controls" id="filters">
+      <div class="filter-chips" id="statusChips">
+        <span class="filter-chips__label">filtre</span>
+      </div>
+      <span class="controls__count" id="resultCount" aria-live="polite"></span>
+    </div>
+
+    <div id="categoriesContainer">
+      <!-- JS renders category sections here -->
+    </div>
+
+    <div class="empty-state" id="emptyState" hidden>
+      <p>Aucun outil trouvé avec ce filtre.</p>
+      <button class="empty-state__reset" id="resetFilters">Réinitialiser le filtre</button>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>
+      curaté par <a href="https://github.com/profirst30" target="_blank" rel="noopener">Nobel Djessou</a>
+      <span class="footer__sep">·</span>
+      <a href="https://github.com/profirst30/hermes-vault" target="_blank" rel="noopener">github</a>
+      <span class="footer__sep">·</span>
+      hermes vault &copy; 2026
+    </p>
+  </footer>
+
+  <script src="assets/script.js"></script>
+</body>
+</html>

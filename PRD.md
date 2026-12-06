@@ -8,7 +8,7 @@
 
 ## 1. Vision
 
-**Hermes Vault** est un annuaire communautaire d'outils, skills, plugins et intégrations pour **Hermes Agent** (Nous Research). Il rassemble les meilleures ressources de l'écosystème avec une **curation française** et des badges de vérification personnelle.
+**Hermes Vault** est un annuaire communautaire d'outils, skills, plugins et intégrations pour **Hermes Agent** (Nous Research). Il rassemble les meilleures ressources de l'écosystème avec une **curation française**.
 
 > *"Le Hermes Atlas français, mais pas que — un vault où chaque outil a été regardé, trié, et parfois testé."*
 
@@ -54,7 +54,7 @@ Chaque outil dans le vault peut avoir :
 
 | Badge | Signification |
 |---|---|
-| ✅ **Verified by Nobel** | Testé personnellement, documenté, recommandé |
+| ✅ **Verified by me** | Testé personnellement, documenté, recommandé |
 | 📌 **Community pick** | Recommandé par la communauté, non testé |
 | 🔄 **In review** | En cours de test |
 | 📋 **On radar** | Repéré, à tester plus tard |
@@ -64,14 +64,15 @@ Chaque outil dans le vault peut avoir :
 Champ | Description
 ---|---
 `name` | Nom de l'outil
+`slug` | Identifiant unique dérivé du nom (URL-safe, ex: `hermes-atlas`)
 `url` | Lien GitHub / site officiel
 `category` | Catégorie principale
 `tags` | Mots-clés (français, anglais)
 `status` | verified \| community \| review \| radar
-`verified_by` | `nobel` si vérifié
+`verified_by` | `nobel` si vérifié (extensible à d'autres curateurs)
 `description_fr` | Description en français (2-3 phrases)
 `description_en` | Description en anglais (optionnelle)
-`stars` | Nombre d'étoiles GitHub
+`stars` | Nombre d'étoiles GitHub (statique au moment de l'ajout)
 `added` | Date d'ajout au vault
 `notes` | Notes personnelles (pièges, config, conseils)
 
@@ -86,6 +87,9 @@ GitHub Pages
 ├── index.html          ← Page d'accueil (HTML/CSS vanille)
 ├── data/
 │   └── tools.json      ← Base de données des outils (JSON)
+├── .github/
+│   └── workflows/
+│       └── validate.yml ← CI : validation du schéma JSON
 ├── assets/
 │   ├── style.css       ← Styles
 │   └── script.js       ← Filtres, recherche, tri
@@ -101,6 +105,9 @@ GitHub Pages
 - Gratuit
 - Scalable jusqu'à 500+ outils sans problème
 
+**CI/CD**
+- GitHub Action de validation du `tools.json` sur chaque PR (JSON parse + champs obligatoires)
+
 ---
 
 ## 5. Features (MVP)
@@ -108,16 +115,19 @@ GitHub Pages
 ### v1.0 — Lancement
 
 - [ ] Page d'accueil avec liste des outils
+- [ ] Compteur dynamique dans la navbar (ex: `14 outils · 5 vérifiés · 2 nouveautés`)
 - [ ] Filtres par catégorie, statut, tags
-- [ ] Recherche textuelle
+- [ ] Recherche textuelle (approche simple : `tool.name + tool.description_fr + tool.tags` en `.toLowerCase().includes(query)`, suffisant pour <500 entrées)
 - [ ] Badge ✅ Verified by Nobel
 - [ ] Données en JSON (faciles à éditer)
+- [ ] GitHub Action de validation du `tools.json` sur chaque PR
 - [ ] Design dark mode (comme Hermes Atlas)
 - [ ] Responsive (mobile-first)
 
 ### v2.0 — Communauté
 
-- [ ] Pages individuelles par outil
+- [ ] Pages individuelles par outil (générées depuis le `slug`)
+- [ ] Script auto-fetch des `stars` GitHub via l'API (mise à jour périodique)
 - [ ] Formulaire de suggestion d'outil (issue GitHub)
 - [ ] Stats : outils vérifiés vs communautaires
 - [ ] Newsletter / flux RSS
@@ -134,41 +144,8 @@ GitHub Pages
 
 ---
 
-## 7. Maintenance
+## 7. Notes de lancement
 
-- Mis à jour par Nobel manuellement (via push GitHub)
-- Ajout d'un outil = modifier `tools.json` et push
-- Vérification = tester l'outil, ajouter notes, passer en `verified`
-
----
-
-## 8. Roadmap
-
-```
-Sprint 1 (cette semaine)
-├── Créer index.html avec structure
-├── Ajouter tools.json avec 5-10 premiers outils
-├── Déployer sur GitHub Pages
-└── Partager sur les channels Hermes FR
-
-Sprint 2
-├── Améliorer design et UX
-├── Ajouter 10-20 nouveaux outils
-├── Badge "New" + dates
-└── Commencer à vérifier des outils
-
-Sprint 3
-├── Pages individuelles par outil
-├── Formulaire de suggestion
-└── Communauté : premiers contributeurs
-```
-
----
-
-## 9. Métriques de succès
-
-- ✅ Site déployé et accessible
-- ✅ 10+ outils listés
-- ✅ 3+ badges "Verified by Nobel"
-- ✅ 1 contribution extérieure dans le mois
-- ✅ Feedback positif des channels Hermes FR
+- **Catégorie French Ecosystem :** Prévoir au moins **5 à 10 outils** dans cette catégorie avant le lancement pour éviter une coquille vide. Bonne différenciation, mais doit être crédible dès le jour 1.
+- **Données d'exemple :** Remplir `tools.json` avec 10-15 outils variés (même si certains sont encore en statut `radar`) pour que le site ait de la substance au premier chargement.
+- **Domaines à couvrir en priorité :** Serveurs MCP populaires, skills agentskills.io bien notées, intégrations Discord/Telegram, GUIs web, et outils spécifiques France.

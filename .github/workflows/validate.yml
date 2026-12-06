@@ -1,0 +1,125 @@
+name: Validate tools.json
+
+on:
+  push:
+    paths:
+      - 'data/tools.json'
+  pull_request:
+    paths:
+      - 'data/tools.json'
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run JSON schema validation
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const path = require('path');
+
+            const filePath = path.join(process.env.GITHUB_WORKSPACE, 'data', 'tools.json');
+            let data;
+
+            /* 1. Parse JSON */
+            try {
+              const raw = fs.readFileSync(filePath, 'utf8');
+              data = JSON.parse(raw);
+            } catch (e) {
+              core.setFailed(`Invalid JSON: ${e.message}`);
+              return;
+            }
+
+            /* 2. Validate structure */
+            const errors = [];
+
+            if (!data.meta || typeof data.meta !== 'object') {
+              errors.push('Missing or invalid "meta" field');
+            }
+            if (!Array.isArray(data.categories)) {
+              errors.push('Missing or invalid "categories" array');
+            }
+            if (!data.categories_fr || typeof data.categories_fr !== 'object') {
+              errors.push('Missing or invalid "categories_fr" object');
+            }
+            if (!data.statuses || typeof data.statuses !== 'object') {
+              errors.push('Missing or invalid "statuses" object');
+            }
+            if (!Array.isArray(data.tools)) {
+              errors.push('Missing or invalid "tools" array');
+            }
+
+            /* 3. Validate each tool entry */
+            const requiredFields = ['name', 'slug', 'url', 'category', 'status', 'description_fr'];
+            const validStatuses = ['verified', 'community', 'review', 'radar'];
+            const validCategories = data.categories;
+
+            if (Array.isArray(data.tools)) {
+              const slugs = new Set();
+
+              data.tools.forEach((tool, i) => {
+                const prefix = `tools[${i}] (${tool.name || 'unnamed'})`;
+
+                /* Required fields */
+                requiredFields.forEach(field => {
+                  if (!tool[field]) {
+                    errors.push(`${prefix}: missing required field "${field}"`);
+                  }
+                });
+
+                /* Slug uniqueness */
+                if (tool.slug) {
+                  if (slugs.has(tool.slug)) {
+                    errors.push(`${prefix}: duplicate slug "${tool.slug}"`);
+                  }
+                  slugs.add(tool.slug);
+                }
+
+                /* Status validity */
+                if (tool.status && !validStatuses.includes(tool.status)) {
+                  errors.push(`${prefix}: invalid status "${tool.status}" (allowed: ${validStatuses.join(', ')})`);
+                }
+
+                /* Category validity */
+                if (tool.category && !validCategories.includes(tool.category)) {
+                  errors.push(`${prefix}: invalid category "${tool.category}" (allowed: ${validCategories.join(', ')})`);
+                }
+
+                /* Verified must have verified_by */
+                if (tool.status === 'verified' && !tool.verified_by) {
+                  errors.push(`${prefix}: status "verified" requires "verified_by" field`);
+                }
+
+                /* URL format */
+                if (tool.url && !tool.url.startsWith('http')) {
+                  errors.push(`${prefix}: invalid URL "${tool.url}"`);
+                }
+
+                /* Tags should be array */
+                if (tool.tags && !Array.isArray(tool.tags)) {
+                  errors.push(`${prefix}: "tags" must be an array`);
+                }
+              });
+
+              /* Meta count mismatch */
+              if (data.meta && data.meta.total_tools !== data.tools.length) {
+                errors.push(`meta.total_tools (${data.meta.total_tools}) does not match actual tools count (${data.tools.length})`);
+              }
+
+              const verifiedCount = data.tools.filter(t => t.status === 'verified').length;
+              if (data.meta && data.meta.verified !== verifiedCount) {
+                errors.push(`meta.verified (${data.meta.verified}) does not match actual verified count (${verifiedCount})`);
+              }
+            }
+
+            if (errors.length > 0) {
+              core.setFailed(`Validation failed with ${errors.length} error(s):\n${errors.map(e => `  - ${e}`).join('\n')}`);
+            } else {
+              console.log(`✅ tools.json is valid — ${data.tools.length} tools, ${data.tools.filter(t => t.status === 'verified').length} verified`);
+            }
